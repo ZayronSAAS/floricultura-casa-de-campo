@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Produto {
+  id        String       @id @default(cuid())
+  nome      String
+  categoria String
+  preco     Float
+  descricao String?
+  imagem    String?
+  ativo     Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  itens     ItemPedido[]
+}
+
+model Pedido {
+  id              String       @id @default(cuid())
+  numero          Int          @unique
+  nomeCliente     String
+  telefone        String?
+  observacao      String?
+  tipoEntrega     String       @default("retirada")
+  enderecoEntrega String?
+  dataEntrega     DateTime?
+  status          String       @default("pendente")
+  total           Float        @default(0)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  itens           ItemPedido[]
+}
+
+model ItemPedido {
+  id         String  @id @default(cuid())
+  pedido     Pedido  @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  pedidoId   String
+  produto    Produto @relation(fields: [produtoId], references: [id])
+  produtoId  String
+  quantidade Int
+  precoUnit  Float
+  observacao String?
+}
